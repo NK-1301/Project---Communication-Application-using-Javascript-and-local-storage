@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Logout</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+      body {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #f5f5f5;
+      }
+      .message {
+        font-size: 1.2rem;
+        color: #333;
+      }
+    </style>
+    <script>
+      window.onload = function () {
+        // Replace current history entry so back button doesn't return to previous page
+        history.replaceState(null, "", location.href);
+        setTimeout(function () {
+          window.location.replace("welcome.html?loggedout=true");
+        }, 2000);
+      };
+      localStorage.removeItem("latestLoggedInUser");
+    </script>
+  </head>
+  <body>
+    <div class="message">Logging out...</div>
+  </body>
+</html>

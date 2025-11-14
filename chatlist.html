@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Group Chat</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        background: #f4f6fb;
+        min-height: 100vh;
+      }
+      .button-group {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        background: #fff;
+        padding: 12px 0 8px 0;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+        border-bottom: 1px solid #e0e0e0;
+      }
+      .button-group a {
+        text-decoration: none;
+        color: #1a73e8;
+        font-weight: 500;
+        padding: 7px 18px;
+        border-radius: 4px;
+        transition: background 0.2s, color 0.2s;
+      }
+      .button-group a:hover,
+      .button-group a.active {
+        background: #e3f0ff;
+        color: #155ab6;
+      }
+      .container {
+        max-width: 500px;
+        margin: 40px auto;
+        background: #fff;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        padding: 24px 20px 16px 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+      }
+      h2 {
+        text-align: center;
+        margin-bottom: 18px;
+        color: #2d3a4b;
+      }
+      #chatBox {
+        border: 1px solid #e0e0e0;
+        background: #fafbfc;
+        border-radius: 5px;
+        padding: 12px;
+        height: 320px;
+        overflow-y: auto;
+        margin-bottom: 14px;
+        font-size: 1em;
+      }
+      .message {
+        margin: 8px 0;
+        padding: 6px 10px;
+        border-radius: 4px;
+        background: #f1f7ff;
+        word-break: break-word;
+      }
+      .sender {
+        font-weight: bold;
+        color: #1a73e8;
+      }
+      .timestamp {
+        color: #888;
+        font-size: 0.85em;
+        margin-left: 8px;
+      }
+      .input-row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      #userFullName {
+        font-weight: 500;
+        color: #1a73e8;
+        margin-right: 8px;
+        background: #e3f0ff;
+        border-radius: 4px;
+        padding: 6px 10px;
+        font-size: 1em;
+      }
+      #messageInput {
+        flex: 1 1 120px;
+        padding: 7px 10px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 1em;
+        outline: none;
+        transition: border 0.2s;
+        min-width: 0;
+      }
+      #messageInput:focus {
+        border: 1.5px solid #1a73e8;
+      }
+      button {
+        padding: 7px 16px;
+        border: none;
+        border-radius: 4px;
+        background: #1a73e8;
+        color: #fff;
+        font-size: 1em;
+        cursor: pointer;
+        transition: background 0.2s;
+        min-width: 80px;
+      }
+      button:hover {
+        background: #155ab6;
+      }
+      #refreshBtn {
+        background: #e0e0e0;
+        color: #333;
+        margin-right: 0;
+      }
+      #refreshBtn:hover {
+        background: #c7c7c7;
+      }
+      #closeBtn {
+        background: #f44336;
+        color: #fff;
+      }
+      #closeBtn:hover {
+        background: #c62828;
+      }
+      @media (max-width: 600px) {
+        .container {
+          max-width: 98vw;
+          padding: 10px 2vw 10px 2vw;
+          margin: 16px auto;
+        }
+        #chatBox {
+          height: 180px;
+        }
+        .input-row {
+          flex-direction: column;
+          gap: 6px;
+        }
+        button,
+        #refreshBtn,
+        #closeBtn {
+          width: 100%;
+          min-width: 0;
+        }
+        .button-group {
+          flex-direction: column;
+          gap: 6px;
+          padding: 8px 0;
+        }
+        #userFullName {
+          margin-bottom: 4px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="button-group">
+      <a href="chatlist.html" class="active">Group Chat</a>
+      <a href="userlist.html">Manage User</a>
+      <a href="upload.html">Manage Document</a>
+      <a href="logout.html">Logout</a>
+    </div>
+    <div class="container">
+      <h2>Group Chat</h2>
+      <div id="chatBox" aria-live="polite"></div>
+      <form class="input-row" id="chatForm" autocomplete="off">
+        <span id="userFullName"></span>
+        <input
+          type="text"
+          id="messageInput"
+          placeholder="Type your message..."
+          autocomplete="off"
+        />
+        <button type="submit" id="sendBtn" title="Send message">Send</button>
+        <button type="button" id="refreshBtn" title="Refresh chat">
+          Refresh
+        </button>
+      </form>
+    </div>
+    <script>
+      const latestUser = JSON.parse(
+        localStorage.getItem("latestLoggedInUser") || "{}"
+      );
+      const fullName =
+        latestUser && latestUser.fullName ? latestUser.fullName.trim() : "User";
+      document.getElementById("userFullName").textContent = fullName;
+
+      const chatBox = document.getElementById("chatBox");
+      const messageInput = document.getElementById("messageInput");
+      const refreshBtn = document.getElementById("refreshBtn");
+      const chatForm = document.getElementById("chatForm");
+
+      // Use a global chat key for all users (group chat)
+      const chatKey = "chatMessages_group";
+
+      // Load messages from localStorage and display
+      function loadMessages() {
+        chatBox.innerHTML = "";
+        const messages = JSON.parse(localStorage.getItem(chatKey) || "[]");
+        messages.forEach((msg) => {
+          const messageElement = document.createElement("div");
+          messageElement.className = "message";
+          messageElement.innerHTML = `<span class="sender">${msg.sender}:</span> ${msg.text} <span class="timestamp">[${msg.time}]</span>`;
+          chatBox.appendChild(messageElement);
+        });
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }
+
+      // Store message in localStorage
+      function sendMessage() {
+        const message = messageInput.value.trim();
+        if (message) {
+          const timestamp = new Date().toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          });
+          const messages = JSON.parse(localStorage.getItem(chatKey) || "[]");
+          messages.push({ sender: fullName, text: message, time: timestamp });
+          localStorage.setItem(chatKey, JSON.stringify(messages));
+          loadMessages();
+          messageInput.value = "";
+        }
+      }
+
+      // Send message on form submit
+      chatForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        sendMessage();
+      });
+
+      // Focus input on load
+      window.onload = () => {
+        messageInput.focus();
+        loadMessages();
+      };
+
+      // Refresh chat
+      refreshBtn.addEventListener("click", () => {
+        loadMessages();
+      });
+      // Add a clear chat "X" button at the top right of the group chat container
+      const container = document.querySelector(".container");
+      const clearBtn = document.createElement("button");
+      clearBtn.type = "button";
+      clearBtn.id = "clearBtn";
+      clearBtn.title = "Clear all chat messages";
+      clearBtn.textContent = "✕";
+      clearBtn.style.position = "absolute";
+      clearBtn.style.top = "18px";
+      clearBtn.style.right = "18px";
+      clearBtn.style.background = "#ff9800";
+      clearBtn.style.color = "#fff";
+      clearBtn.style.border = "none";
+      clearBtn.style.borderRadius = "50%";
+      clearBtn.style.cursor = "pointer";
+      clearBtn.style.width = "32px";
+      clearBtn.style.height = "32px";
+      clearBtn.style.fontSize = "1.2em";
+      clearBtn.style.display = "flex";
+      clearBtn.style.alignItems = "center";
+      clearBtn.style.justifyContent = "center";
+      clearBtn.style.boxShadow = "0 2px 6px rgba(0,0,0,0.08)";
+      clearBtn.onmouseover = function () {
+        clearBtn.style.background = "#e65100";
+      };
+      clearBtn.onmouseout = function () {
+        clearBtn.style.background = "#ff9800";
+      };
+
+      // Make container position:relative for absolute positioning
+      container.style.position = "relative";
+      container.appendChild(clearBtn);
+
+      clearBtn.addEventListener("click", () => {
+        if (
+          confirm(
+            "Are you sure you want to clear the chat? This cannot be undone."
+          )
+        ) {
+          localStorage.removeItem(chatKey);
+          loadMessages();
+        }
+      });
+    </script>
+  </body>
+</html>

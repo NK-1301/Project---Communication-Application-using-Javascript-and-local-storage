@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Welcome to Users Module</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        text-align: center;
+        margin-top: 80px;
+        /* background image */
+        background: url("https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1500&q=80")
+          no-repeat center center fixed;
+        background-size: cover;
+      }
+      .container {
+        display: inline-block;
+        padding: 40px 60px;
+        border: 1px solid #ccc;
+        border-radius: 10px;
+        background: rgba(249, 249, 249, 0.95);
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.2);
+      }
+      h1 {
+        margin-bottom: 30px;
+      }
+      .btn {
+        display: block;
+        width: 160px;
+        margin: 15px auto;
+        padding: 12px 0;
+        font-size: 16px;
+        border: none;
+        border-radius: 6px;
+        background-color: #0078d4;
+        color: #fff;
+        cursor: pointer;
+        transition: background-color 0.2s;
+      }
+      .btn:hover {
+        background-color: #005fa3;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Welcome to Users Module</h1>
+      <div style="margin-bottom: 20px">
+        <span style="font-weight: bold; font-size: 18px">Existing User</span>
+        <button class="btn" onclick="location.href='login.html'">Login</button>
+      </div>
+      <div>
+        <span style="font-weight: bold; font-size: 18px">New User</span>
+        <button class="btn" onclick="location.href='register.html'">
+          Register
+        </button>
+      </div>
+    </div>
+    <script>
+      //to avaoid back button
+      history.pushState(null, null, location.href);
+      window.onpopstate = function () {
+        history.go(1);
+      };
+    </script>
+  </body>
+</html>

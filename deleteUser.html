@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Delete User</title>
+    <style>
+      .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(0, 0, 0, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+      }
+      .modal-box {
+        background: #fff;
+        padding: 24px 32px;
+        border-radius: 10px;
+        box-shadow: 0 4px 24px rgba(44, 62, 80, 0.15);
+        min-width: 320px;
+        text-align: center;
+      }
+      .modal-icon {
+        font-size: 48px;
+        color: #e74c3c;
+        margin-bottom: 12px;
+      }
+      .modal-title {
+        margin-top: 0;
+        margin-bottom: 12px;
+        font-size: 20px;
+        color: #2d3a4b;
+      }
+      .modal-message {
+        margin-bottom: 18px;
+        font-size: 16px;
+      }
+      .modal-btn {
+        padding: 7px 16px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .modal-btn-cancel {
+        margin-right: 10px;
+        background: #e3e8ee;
+        color: #2d3a4b;
+      }
+      .modal-btn-delete {
+        background: #e74c3c;
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <script>
+      // Get users and index (replace idx logic as needed)
+      const idx = parseInt(localStorage.getItem("editUserIdx"), 10) || 0;
+      let users = JSON.parse(localStorage.getItem("users")) || [
+        { fullName: fullName, email: email },
+      ];
+      const user = users[idx];
+
+      // Create modal elements
+      function createDeleteModal(user, idx) {
+        const modal = document.createElement("div");
+        modal.className = "modal-overlay";
+        modal.innerHTML = `
+          <div class="modal-box">
+            <div class="modal-icon">&#128465;</div>
+            <h3 class="modal-title">Delete User</h3>
+            <div class="modal-message">
+              Are you sure you want to delete <b>${user.fullName || ""}</b>?
+            </div>
+            <button class="modal-btn modal-btn-cancel" id="cancelDelete">Cancel</button>
+            <button class="modal-btn modal-btn-delete" id="confirmDelete">Delete</button>
+          </div>
+        `;
+        // Cancel button
+        modal.querySelector("#cancelDelete").onclick = function () {
+          document.body.removeChild(modal);
+          window.location.href = "userlist.html";
+        };
+        // Delete button
+        modal.querySelector("#confirmDelete").onclick = function () {
+          users.splice(idx, 1);
+          localStorage.setItem("users", JSON.stringify(users));
+          document.body.removeChild(modal);
+          window.location.href = "userlist.html";
+        };
+        return modal;
+      }
+
+      // Show modal
+      document.body.appendChild(createDeleteModal(user, idx));
+    </script>
+  </body>
+</html>

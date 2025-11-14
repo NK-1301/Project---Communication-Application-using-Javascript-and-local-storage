@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>User List</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        background: #f4f6fb;
+        min-height: 100vh;
+      }
+      .button-group {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        background: #fff;
+        padding: 12px 0 8px 0;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+        border-bottom: 1px solid #e0e0e0;
+      }
+      .button-group a {
+        text-decoration: none;
+        color: #1a73e8;
+        font-weight: 500;
+        padding: 7px 18px;
+        border-radius: 4px;
+        transition: background 0.2s, color 0.2s;
+      }
+      .button-group a:hover,
+      .button-group a.active {
+        background: #e3f0ff;
+        color: #155ab6;
+      }
+      .container {
+        max-width: 500px;
+        margin: 40px auto;
+        background: #fff;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        padding: 24px 20px 16px 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+      }
+      h2 {
+        text-align: center;
+        margin-bottom: 18px;
+        color: #2d3a4b;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 10px;
+      }
+      th,
+      td {
+        padding: 12px 8px;
+        text-align: left;
+      }
+      th {
+        background: #f7fafc;
+        color: #2d3a4b;
+        font-weight: 600;
+        border-bottom: 2px solid #e3e8ee;
+      }
+      tr {
+        transition: background 0.2s;
+      }
+      tr:hover {
+        background: #f0f4f8;
+      }
+      td {
+        border-bottom: 1px solid #e3e8ee;
+      }
+      .action-group {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+      }
+      .action-btn {
+        padding: 7px 16px;
+        border: none;
+        border-radius: 4px;
+        background: #1a73e8;
+        color: #fff;
+        font-size: 1em;
+        cursor: pointer;
+        transition: background 0.2s, opacity 0.2s;
+        min-width: 80px;
+      }
+      .action-btn:hover:not(:disabled) {
+        background: #155ab6;
+      }
+      .action-btn.delete {
+        background: #f44336;
+      }
+      .action-btn.delete:hover:not(:disabled) {
+        background: #c62828;
+      }
+      .action-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      @media (max-width: 600px) {
+        .container {
+          max-width: 98vw;
+          padding: 10px 2vw 10px 2vw;
+          margin: 16px auto;
+        }
+        th,
+        td {
+          padding: 8px 4px;
+          font-size: 13px;
+        }
+        .action-group {
+          flex-direction: column;
+          gap: 6px;
+        }
+        .action-btn {
+          width: 100%;
+          min-width: 0;
+        }
+        .button-group {
+          flex-direction: column;
+          gap: 6px;
+          padding: 8px 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="button-group">
+      <a href="chatlist.html">Group Chat</a>
+      <a href="userlist.html" class="active">Manage User</a>
+      <a href="upload.html">Manage Document</a>
+      <a href="logout.html">Logout</a>
+    </nav>
+    <div class="container">
+      <h2>Users</h2>
+      <table id="userTable">
+        <thead>
+          <tr>
+            <th>Full Name</th>
+            <th>Email</th>
+            <th style="text-align: center">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- User rows will be inserted here -->
+        </tbody>
+      </table>
+    </div>
+    <script>
+      let users = JSON.parse(localStorage.getItem("users") || "[]");
+      const tbody = document.querySelector("#userTable tbody");
+      function disableButtonsForLoggedInUser() {
+        const latestLoggedInUser = JSON.parse(
+          localStorage.getItem("latestLoggedInUser") || "{}"
+        );
+        setTimeout(() => {
+          users.forEach((user, idx) => {
+            if (latestLoggedInUser && user.id === latestLoggedInUser.id) {
+              const row = tbody.rows[idx];
+              if (row) {
+                const editBtn = row.cells[2].querySelectorAll("button")[0];
+                const deleteBtn = row.cells[2].querySelectorAll("button")[1];
+                editBtn.disabled = true;
+                deleteBtn.disabled = true;
+                editBtn.title = "Cannot edit yourself";
+                deleteBtn.title = "Cannot delete yourself";
+              }
+            }
+          });
+        }, 0);
+      }
+      function Table() {
+        tbody.innerHTML = "";
+        users.forEach((user, idx) => {
+          const row = document.createElement("tr");
+
+          const nameCell = document.createElement("td");
+          nameCell.textContent = user.fullName || "";
+
+          const emailCell = document.createElement("td");
+          emailCell.textContent = user.email || "";
+
+          const actionsCell = document.createElement("td");
+          actionsCell.style.textAlign = "center";
+
+          const actionGroup = document.createElement("div");
+          actionGroup.className = "action-group";
+
+          // Edit button
+          const editBtn = document.createElement("button");
+          editBtn.textContent = "Edit";
+          editBtn.className = "action-btn";
+          editBtn.onclick = function () {
+            window.location.href = `editUser.html?UserId_${user.id}`;
+            localStorage.setItem("editUserIdx", idx);
+          };
+
+          // Delete button
+          const deleteBtn = document.createElement("button");
+          deleteBtn.textContent = "Delete";
+          deleteBtn.className = "action-btn delete";
+          deleteBtn.onclick = function () {
+            window.location.href = `deleteUser.html?UserId_${user.id}`;
+            localStorage.setItem("editUserIdx", idx);
+          };
+
+          actionGroup.appendChild(editBtn);
+          actionGroup.appendChild(deleteBtn);
+          actionsCell.appendChild(actionGroup);
+
+          row.appendChild(nameCell);
+          row.appendChild(emailCell);
+          row.appendChild(actionsCell);
+
+          tbody.appendChild(row);
+        });
+        disableButtonsForLoggedInUser();
+      }
+
+      Table();
+    </script>
+  </body>
+</html>
